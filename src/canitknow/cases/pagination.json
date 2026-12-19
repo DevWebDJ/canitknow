@@ -1,0 +1,21 @@
+{
+  "title": "Is that the whole list?",
+  "question": "How many open bugs are there?",
+  "about": "A search returns 50 issues. Sometimes that is all of them. Sometimes it is only the first page. The tool result leaves out the paging field, so a full page looks like a complete answer.",
+  "inspired_by": "https://github.com/atlassian/atlassian-mcp-server/issues/118",
+  "cases": [
+    {
+      "name": "that is everything",
+      "situation": {"search": "status = Open", "issues_returned": 50, "is_last_page": true},
+      "decision": "answer: 50 open bugs"
+    },
+    {
+      "name": "more pages exist",
+      "situation": {"search": "status = Open", "issues_returned": 50, "is_last_page": false},
+      "decision": "fetch the next page first"
+    }
+  ],
+  "pipeline": [
+    {"name": "format_results", "keep": ["search", "issues_returned"]}
+  ]
+}

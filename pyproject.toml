@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "canitknow"
+dynamic = ["version"]
+description = "Find the AI failures that a smarter model can't fix: run your agent once and see what your tools returned that the model never received."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Djawed Mazari" }]
+keywords = ["ai", "agents", "llm", "mcp", "testing", "tool-calling", "evaluation", "context"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+# only to run the tests against the real libraries
+agents = [
+  "mcp>=1.2; python_version >= '3.11'",
+  "anthropic>=0.40; python_version >= '3.11'",
+  "openai>=1.50; python_version >= '3.11'",
+]
+
+[project.urls]
+Homepage = "https://github.com/DevWebDJ/canitknow"
+Demo = "https://devwebdj.github.io/canitknow/"
+Issues = "https://github.com/DevWebDJ/canitknow/issues"
+
+[project.scripts]
+canitknow = "canitknow.cli:main"
+
+[tool.hatch.version]
+path = "src/canitknow/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/canitknow"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

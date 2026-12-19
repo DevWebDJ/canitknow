@@ -1,0 +1,36 @@
+name: Share a failure case
+description: Two situations that looked the same to an agent but needed different decisions.
+title: "Case: "
+labels: ["case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The smallest example is the best one. Please use made-up data: no real names, IDs or secrets.
+  - type: textarea
+    id: sees
+    attributes:
+      label: What the agent received
+      description: The input that was identical in both situations.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: situations
+    attributes:
+      label: What had really happened
+      description: The two (or more) situations, and the right decision for each.
+      placeholder: |
+        1. The search worked and found nothing -> say that nothing matched
+        2. The search crashed -> say the search failed
+    validations:
+      required: true
+  - type: input
+    id: lost
+    attributes:
+      label: Which field got lost, and where?
+      placeholder: "is_error, dropped when the tool result is turned into text"
+  - type: input
+    id: link
+    attributes:
+      label: Public issue or pull request, if there is one

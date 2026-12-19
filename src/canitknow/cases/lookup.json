@@ -1,0 +1,21 @@
+{
+  "title": "Nothing matched, or the lookup failed?",
+  "question": "What should the agent tell the user about their search?",
+  "about": "Two tool calls come back with the same words. One search worked and found nothing. The other one crashed. Your code turns the tool result into text for the agent and leaves the error flag behind.",
+  "inspired_by": "https://github.com/PrefectHQ/fastmcp/issues/7015",
+  "cases": [
+    {
+      "name": "search worked, found nothing",
+      "situation": {"tool": "find_customer", "text": "not found", "is_error": false},
+      "decision": "say that nothing matched"
+    },
+    {
+      "name": "search crashed",
+      "situation": {"tool": "find_customer", "text": "not found", "is_error": true},
+      "decision": "say the search failed, then retry"
+    }
+  ],
+  "pipeline": [
+    {"name": "to_agent_input", "keep": ["tool", "text"]}
+  ]
+}

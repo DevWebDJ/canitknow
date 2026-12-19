@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanItKnow? Find the AI failures that a smarter model can't fix</title>
+<meta name="description" content="Two different situations. One identical input. See why even a perfect AI model has to guess, and fix it with one switch. Runs in your browser, no account, no API key.">
+<meta property="og:title" content="CanItKnow? Find the AI failures that a smarter model can't fix">
+<meta property="og:description" content="Two different situations. One identical input. See why even a perfect AI model has to guess.">
+<meta property="og:image" content="https://devwebdj.github.io/canitknow/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<meta name="theme-color" content="#080a10">
+<style>
+:root {
+  color-scheme: light;
+  --page: #ffffff; --surface: #f3f4f7; --line: #dfe2e8; --ink: #14161b; --muted: #5a6070;
+  --same: #e6e8ec; --same-ink: #4a4f5c;
+  --c0: #257de0; --c1: #f47230; --c2: #00b894;
+  --no: #dc3c3d; --yes: #0aac23; --flash: #fff1b8;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111215; --surface: #1a1c21; --line: #2d3038; --ink: #eef0f4; --muted: #9ba2b0;
+    --same: #2a2d34; --same-ink: #b9bec9;
+    --c0: #338ced; --c1: #e76624; --c2: #00a888;
+    --no: #eb6263; --yes: #0aac23; --flash: #5a4a12;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.55 var(--sans); }
+.wrap { max-width: 61rem; margin: 0 auto; padding: 0 1.5rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--c0); outline-offset: 2px; }
+
+header.top { display: flex; align-items: center; gap: .75rem; padding: 1.25rem 0; }
+header.top img { width: 40px; height: 40px; }
+.brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; text-decoration: none; }
+.tagline { color: var(--muted); margin: 0; flex: 1; }
+.button { display: inline-block; padding: .55rem 1rem; border-radius: 8px; background: var(--ink); color: var(--page);
+  font-weight: 650; text-decoration: none; white-space: nowrap; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+.button.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.button:disabled { opacity: .35; cursor: default; }
+
+.picker { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.5rem 0 0; }
+.picker button { font: inherit; font-weight: 600; padding: .4rem .9rem; border-radius: 999px; border: 1.5px solid var(--line);
+  background: transparent; color: var(--muted); cursor: pointer; }
+.picker button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+
+h1 { font-size: clamp(2.1rem, 6vw, 3.9rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800;
+  margin: 1.6rem 0 .9rem; max-width: 17ch; text-wrap: balance; }
+.about { max-width: 44rem; margin: 0 0 .4rem; font-size: 1.15rem; }
+.task { max-width: 44rem; margin: 0 0 2rem; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(16rem, 1.35fr) minmax(10rem, 1fr); column-gap: 1.25rem; row-gap: .6rem; align-items: stretch; }
+.colhead { color: var(--muted); font-size: .95rem; padding-bottom: .15rem; border-bottom: 1.5px solid var(--line); }
+.cell { padding: .85rem 0; display: flex; align-items: center; gap: .6rem; }
+.dot { width: .85rem; height: .85rem; border-radius: 50%; flex: none; background: var(--tone); }
+.case-name { font-weight: 650; }
+.view { font: .95rem/1.5 var(--mono); padding: .8rem 1rem; border-radius: 10px; border-left: 6px solid var(--tone);
+  background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; width: 100%; position: relative;
+  transition: background-color .25s, border-color .25s; }
+.view.same { border-left-color: var(--same-ink); background: var(--same); color: var(--same-ink); }
+.view .tag { position: absolute; top: .5rem; right: .6rem; font: 600 .78rem/1 var(--sans); padding: .3rem .5rem;
+  border-radius: 5px; background: var(--same-ink); color: var(--page); }
+.view .new { background: var(--flash); border-radius: 3px; animation: settle 1.6s ease-out forwards; }
+@keyframes settle { to { background: transparent; } }
+.decision { font-weight: 500; }
+
+.verdict { margin: 1.75rem 0 0; padding: 1.2rem 1.4rem; border-radius: 14px; background: var(--surface);
+  display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: center; border-left: 8px solid var(--mark); }
+.verdict.no { --mark: var(--no); } .verdict.yes { --mark: var(--yes); }
+.verdict .word { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; display: flex; align-items: center; gap: .5rem; }
+.verdict .word svg { width: .8em; height: .8em; color: var(--mark); }
+.verdict p { margin: 0; }
+.verdict .score { font-weight: 700; font-size: 1.2rem; }
+
+.controls { margin: 1.75rem 0 0; }
+.controls h2 { font-size: 1.2rem; margin: 0 0 .15rem; letter-spacing: -.01em; }
+.controls .hint { color: var(--muted); margin: 0 0 .8rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.chip { display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem .5rem .6rem; border-radius: 10px;
+  border: 1.5px solid var(--line); cursor: pointer; user-select: none; font: 600 .95rem var(--mono); }
+.chip:has(input:checked) { border-color: var(--ink); background: var(--surface); }
+.chip input { width: 1.15rem; height: 1.15rem; accent-color: var(--ink); margin: 0; }
+.chip small { font: 400 .82rem var(--sans); color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+section.use { margin: 4.5rem 0 0; padding: 2.5rem 0 0; border-top: 1.5px solid var(--line); }
+section.use h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.03em; line-height: 1.1; margin: 0 0 .6rem; }
+section.use p { max-width: 44rem; }
+pre { font: .92rem/1.6 var(--mono); background: var(--surface); padding: 1.1rem 1.25rem; border-radius: 10px; overflow-x: auto; margin: 1rem 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.two h3 { font-size: 1rem; margin: 0; color: var(--muted); font-weight: 600; }
+footer { margin: 4rem 0 3rem; color: var(--muted); font-size: .95rem; max-width: 44rem; }
+
+@media (max-width: 760px) {
+  .tagline { display: none; }
+  .grid { grid-template-columns: 1fr; row-gap: 0; }
+  .colhead { display: none; }
+  .cell { padding: .3rem 0; }
+  .cell.who { padding-top: 1.1rem; }
+  .cell.what::before { content: "Right decision:"; color: var(--muted); }
+  .two { grid-template-columns: 1fr; }
+  .verdict { grid-template-columns: 1fr; row-gap: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .view, .view .new { transition: none; animation: none; background: var(--flash); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <img src="assets/logo-160.png" alt="">
+  <a class="brand" href="https://github.com/DevWebDJ/canitknow">CanItKnow?</a>
+  <p class="tagline">Find the AI failures that a smarter model can't fix.</p>
+  <a class="button" href="https://github.com/DevWebDJ/canitknow">View on GitHub</a>
+</header>
+
+<main>
+  <div class="picker" id="picker" role="group" aria-label="Choose an example"></div>
+
+  <h1 id="title"></h1>
+  <p class="about" id="about"></p>
+  <p class="task" id="task"></p>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+
+  <div class="verdict" id="verdict" role="status"></div>
+
+  <div class="controls">
+    <h2>Choose what the agent gets to see</h2>
+    <p class="hint" id="hint"></p>
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <button class="button" id="fix" type="button">Show the agent what is missing</button>
+      <button class="button quiet" id="reset" type="button">Start over</button>
+    </div>
+  </div>
+
+  <section class="use">
+    <h2>Run it on your own agent</h2>
+    <p>CanItKnow is a small Python package. Run your agent with one command. It shows what your tools returned and the model never received. Nothing to change in your code. No model is called. No API key. Nothing leaves your machine.</p>
+    <div class="two">
+      <div>
+        <h3>You run</h3>
+<pre>pip install git+https://github.com/DevWebDJ/canitknow
+
+canitknow run my_agent.py
+
+
+# no agent at hand? see it on made-up data:
+#
+#   canitknow run --demo</pre>
+        <p>It watches two things while your agent runs: what each MCP tool returns, and what is sent to the model. The report is the difference.</p>
+      </div>
+      <div>
+        <h3>You get</h3>
+<pre>CanItKnow?  ✗ 4 of 5 tools lost information
+            on the way to the model
+
+  find_orders   (4 calls)
+    ✗ The model was not told that the tool failed.
+        the tool said  {"isError": true,
+                        "text": "No orders found."}
+        the model got  {"content": "No orders found."}
+
+  get_invoice   (2 calls)
+    ✗ Structured data did not reach the model:
+        amount_due, status
+
+  read_log   (2 calls)
+    ✗ The result was cut short at 500 characters,
+      with nothing to say so.</pre>
+      </div>
+    </div>
+    <p><a class="button" href="https://github.com/DevWebDJ/canitknow">Get it on GitHub</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>All examples use made-up data. Three of them recreate bugs that were reported in public MCP servers. A score here is the best anyone could do on these few cases. It is not a measurement of any AI model.</p>
+  <p>MIT licence. Made by Djawed Mazari.</p>
+</footer>
+</div>
+
+<script id="cases" type="application/json">{"factory":{"title":"How much did the line really use?","question":"Did the production line use more than 950 kg?","about":"1,000 kg of soybeans were sent to the line. What is still sitting inside the machines was never measured. If 20 kg is left, 980 kg was used. If 80 kg is left, 920 kg was used. Every record in the ERP is identical in both cases.","cases":[{"name":"20 kg left in the machines","situation":{"transfer":"T-1","line":"A","sent_kg":1000},"decision":"yes, 980 kg used"},{"name":"80 kg left in the machines","situation":{"transfer":"T-1","line":"A","sent_kg":1000},"decision":"no, 920 kg used"}],"pipeline":[{"name":"stock_tool","keep":["line","sent_kg"]}]},"invoice":{"title":"Send the payment reminder?","question":"The invoice is 14 days overdue. Should the agent send a reminder?","about":"The agent reads the ERP and the support desk. One step merges the two tools and leaves the dispute behind. A later step shortens the result and leaves the balance behind. Three different situations now look the same.","cases":[{"name":"not paid","situation":{"invoice":"INV-42","days_overdue":14,"balance_due":12000,"dispute_open":false},"decision":"send a reminder"},{"name":"already paid","situation":{"invoice":"INV-42","days_overdue":14,"balance_due":0,"dispute_open":false},"decision":"do nothing"},{"name":"customer disputes it","situation":{"invoice":"INV-42","days_overdue":14,"balance_due":12000,"dispute_open":true},"decision":"hand over to a human"}],"pipeline":[{"name":"merge_tools","drop":["dispute_open"]},{"name":"summarize","keep":["invoice","days_overdue"]}]},"lookup":{"title":"Nothing matched, or the lookup failed?","question":"What should the agent tell the user about their search?","about":"Two tool calls come back with the same words. One search worked and found nothing. The other one crashed. Your code turns the tool result into text for the agent and leaves the error flag behind.","inspired_by":"https://github.com/PrefectHQ/fastmcp/issues/7015","cases":[{"name":"search worked, found nothing","situation":{"tool":"find_customer","text":"not found","is_error":false},"decision":"say that nothing matched"},{"name":"search crashed","situation":{"tool":"find_customer","text":"not found","is_error":true},"decision":"say the search failed, then retry"}],"pipeline":[{"name":"to_agent_input","keep":["tool","text"]}]},"pagination":{"title":"Is that the whole list?","question":"How many open bugs are there?","about":"A search returns 50 issues. Sometimes that is all of them. Sometimes it is only the first page. The tool result leaves out the paging field, so a full page looks like a complete answer.","inspired_by":"https://github.com/atlassian/atlassian-mcp-server/issues/118","cases":[{"name":"that is everything","situation":{"search":"status = Open","issues_returned":50,"is_last_page":true},"decision":"answer: 50 open bugs"},{"name":"more pages exist","situation":{"search":"status = Open","issues_returned":50,"is_last_page":false},"decision":"fetch the next page first"}],"pipeline":[{"name":"format_results","keep":["search","issues_returned"]}]},"triage":{"title":"Who opened this issue?","question":"Which queue does this new issue go to?","about":"The team's rule: issues from maintainers go to the fast queue, everything else goes to the community queue. The list tool returns the issue without saying who the author is to the project.","inspired_by":"https://github.com/github/github-mcp-server/issues/2250","cases":[{"name":"opened by a maintainer","situation":{"number":101,"title":"Crash on startup","author_association":"MEMBER"},"decision":"fast queue"},{"name":"opened by a first-time user","situation":{"number":101,"title":"Crash on startup","author_association":"NONE"},"decision":"community queue"}],"pipeline":[{"name":"list_issues","keep":["number","title"]}]}}</script>
+<script>
+"use strict";
+const ORDER = ["lookup", "invoice", "pagination", "triage", "factory"];
+const CASES = JSON.parse(document.getElementById("cases").textContent);
+const TONES = ["var(--c0)", "var(--c1)", "var(--c2)"];
+const $ = (id) => document.getElementById(id);
+let name = ORDER.find((n) => CASES[n]) || Object.keys(CASES)[0];
+let shown = new Set();
+let justAdded = new Set();
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") node.className = v; else if (k === "style") node.style.cssText = v; else node.setAttribute(k, v);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+
+// Which fields survive the example's pipeline, and which step drops the others.
+function pipeline(example) {
+  let fields = Object.keys(example.cases[0].situation);
+  const droppedBy = {};
+  for (const step of example.pipeline || []) {
+    const next = fields.filter((f) => (step.keep ? step.keep.includes(f) : !step.drop.includes(f)));
+    for (const f of fields) if (!next.includes(f)) droppedBy[f] = step.name;
+    fields = next;
+  }
+  return { kept: fields, droppedBy };
+}
+
+// The whole check: group cases by what the agent sees, count the best possible score.
+function analyse(example) {
+  const views = example.cases.map((c) => {
+    const view = {};
+    for (const [k, v] of Object.entries(c.situation)) if (shown.has(k)) view[k] = v;
+    return view;
+  });
+  const keys = views.map((v) => JSON.stringify(v));
+  const groups = {};
+  keys.forEach((k, i) => (groups[k] = groups[k] || []).push(i));
+  let best = 0;
+  const clash = new Set(), missing = new Set();
+  let unknowable = false;
+  for (const members of Object.values(groups)) {
+    const counts = {};
+    for (const i of members) counts[example.cases[i].decision] = (counts[example.cases[i].decision] || 0) + 1;
+    best += Math.max(...Object.values(counts));
+    if (Object.keys(counts).length < 2) continue;
+    for (const i of members) clash.add(i);
+    for (const i of members) for (const j of members) {
+      if (i >= j || example.cases[i].decision === example.cases[j].decision) continue;
+      const a = example.cases[i].situation, b = example.cases[j].situation;
+      const differs = Object.keys(a).filter((f) => JSON.stringify(a[f]) !== JSON.stringify(b[f]));
+      if (differs.length) differs.forEach((f) => missing.add(f)); else unknowable = true;
+    }
+  }
+  return { views, best, total: example.cases.length, clash, missing: [...missing], unknowable };
+}
+
+function icon(yes) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", yes ? "M4 12.5l5 5L20 6.5" : "M5 5l14 14M19 5L5 19");
+  path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "3.5"); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
+  svg.append(path);
+  return svg;
+}
+
+function render() {
+  const example = CASES[name];
+  const { droppedBy } = pipeline(example);
+  const result = analyse(example);
+
+  $("title").textContent = example.title;
+  $("about").textContent = example.about;
+  $("task").textContent = "The task: " + example.question;
+
+  const grid = $("grid");
+  grid.replaceChildren(
+    el("div", { class: "colhead" }, "What really happened"),
+    el("div", { class: "colhead" }, "What the agent sees"),
+    el("div", { class: "colhead" }, "The right decision"));
+  example.cases.forEach((c, i) => {
+    const same = result.clash.has(i);
+    const view = el("div", { class: "view" + (same ? " same" : "") });
+    const entries = Object.entries(result.views[i]);
+    view.append("{" + (entries.length ? "\n" : ""));
+    entries.forEach(([k, v], n) => {
+      const line = el("span", justAdded.has(k) ? { class: "new" } : {}, `  "${k}": ${JSON.stringify(v)}`);
+      view.append(line, n < entries.length - 1 ? ",\n" : "\n");
+    });
+    view.append("}");
+    if (same) view.append(el("span", { class: "tag" }, "identical"));
+    grid.append(
+      el("div", { class: "cell who", style: `--tone:${TONES[i % 3]}` }, el("span", { class: "dot" }), el("span", { class: "case-name" }, c.name)),
+      el("div", { class: "cell", style: `--tone:${TONES[i % 3]}` }, view),
+      el("div", { class: "cell what" }, el("span", { class: "decision" }, c.decision)));
+  });
+
+  const ok = result.clash.size === 0;
+  const score = `Best possible score: ${result.best} of ${result.total}`;
+  let line;
+  if (ok) line = "Every case that needs a different decision now looks different to the agent.";
+  else if (!result.missing.length) line = "Nothing in the data can tell these cases apart. The answer is not in the system: it needs a new measurement, another data source, or a question to a human.";
+  else line = `${result.clash.size} cases reach the agent as the same input. Even a perfect model has to guess.`;
+  const verdict = $("verdict");
+  verdict.className = "verdict " + (ok ? "yes" : "no");
+  verdict.replaceChildren(
+    el("div", { class: "word" }, icon(ok), ok ? "Yes" : "No"),
+    el("div", {}, el("p", { class: "score" }, score), el("p", {}, line)));
+
+  const chips = $("chips");
+  chips.replaceChildren();
+  for (const field of Object.keys(example.cases[0].situation)) {
+    const box = el("input", { type: "checkbox" });
+    box.checked = shown.has(field);
+    box.addEventListener("change", () => {
+      justAdded = new Set();
+      if (box.checked) { shown.add(field); justAdded.add(field); } else shown.delete(field);
+      render();
+    });
+    const chip = el("label", { class: "chip" }, box, field);
+    if (!box.checked && droppedBy[field]) chip.append(el("small", {}, "dropped by " + droppedBy[field]));
+    chips.append(chip);
+  }
+  const hidden = result.missing.filter((f) => !shown.has(f));
+  $("hint").textContent = ok ? "Switch a field off again to see the mix-up come back."
+    : hidden.length ? "Each switch is one field of your data. Switch one on and watch the cases separate."
+    : "No field in the data differs between these cases, so no switch can help.";
+  $("fix").disabled = !hidden.length;
+  $("fix").onclick = () => { justAdded = new Set(hidden); hidden.forEach((f) => shown.add(f)); render(); };
+  $("reset").onclick = () => choose(name);
+  justAdded = new Set();
+}
+
+function choose(next) {
+  name = next;
+  shown = new Set(pipeline(CASES[name]).kept);
+  justAdded = new Set();
+  for (const button of $("picker").children) button.setAttribute("aria-pressed", String(button.dataset.name === name));
+  render();
+}
+
+for (const key of [...ORDER.filter((n) => CASES[n]), ...Object.keys(CASES).filter((n) => !ORDER.includes(n))]) {
+  const button = el("button", { type: "button", "data-name": key }, key[0].toUpperCase() + key.slice(1));
+  button.addEventListener("click", () => choose(key));
+  $("picker").append(button);
+}
+if (name) choose(name);
+</script>
+</body>
+</html>

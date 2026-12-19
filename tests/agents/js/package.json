@@ -1,0 +1,12 @@
+{
+  "name": "canitknow-js-agent",
+  "private": true,
+  "type": "module",
+  "description": "A JavaScript agent for `canitknow proxy`. No model is called: see ../README.md",
+  "dependencies": {
+    "@anthropic-ai/sdk": "*",
+    "@google/genai": "*",
+    "@modelcontextprotocol/sdk": "*",
+    "openai": "*"
+  }
+}

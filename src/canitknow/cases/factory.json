@@ -1,0 +1,20 @@
+{
+  "title": "How much did the line really use?",
+  "question": "Did the production line use more than 950 kg?",
+  "about": "1,000 kg of soybeans were sent to the line. What is still sitting inside the machines was never measured. If 20 kg is left, 980 kg was used. If 80 kg is left, 920 kg was used. Every record in the ERP is identical in both cases.",
+  "cases": [
+    {
+      "name": "20 kg left in the machines",
+      "situation": {"transfer": "T-1", "line": "A", "sent_kg": 1000},
+      "decision": "yes, 980 kg used"
+    },
+    {
+      "name": "80 kg left in the machines",
+      "situation": {"transfer": "T-1", "line": "A", "sent_kg": 1000},
+      "decision": "no, 920 kg used"
+    }
+  ],
+  "pipeline": [
+    {"name": "stock_tool", "keep": ["line", "sent_kg"]}
+  ]
+}

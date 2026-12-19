@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 318" width="760" height="318" role="img" aria-labelledby="t d">
+  <title id="t">Two different situations reach the agent as the same input</title>
+  <desc id="d">A search that worked and found nothing, and a search that crashed, both arrive at the agent as the same text: not found. The right answers are different, so even a perfect model has to guess.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Consolas, monospace; }
+  </style>
+  <rect x="1" y="1" width="758" height="316" rx="18" fill="#111215" stroke="#2d3038" stroke-width="2"/>
+
+  <text class="sans" x="40" y="46" font-size="15" fill="#9ba2b0">What really happened</text>
+  <text class="sans" x="452" y="46" font-size="15" fill="#9ba2b0">What the agent sees</text>
+
+  <circle cx="50" cy="86" r="9" fill="#338ced"/>
+  <text class="sans" x="70" y="93" font-size="20" font-weight="600" fill="#eef0f4">search worked, found nothing</text>
+  <circle cx="50" cy="140" r="9" fill="#f47230"/>
+  <text class="sans" x="70" y="147" font-size="20" font-weight="600" fill="#eef0f4">search crashed</text>
+
+  <path d="M364 86 C 404 86, 404 113, 444 113" fill="none" stroke="#338ced" stroke-width="5" stroke-linecap="round"/>
+  <path d="M226 140 C 330 140, 380 113, 444 113" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round"/>
+
+  <rect x="444" y="80" width="278" height="66" rx="12" fill="#2a2d34"/>
+  <rect x="444" y="80" width="8" height="66" rx="4" fill="#b9bec9"/>
+  <text class="mono" x="470" y="120" font-size="19" fill="#d4d4d4">{"text": "not found"}</text>
+
+  <text class="sans" x="40" y="226" font-size="33" font-weight="800" fill="#ffffff" letter-spacing="-0.8">Same input. Different right answers.</text>
+  <text class="sans" x="40" y="266" font-size="21" fill="#b9bec9">Even a perfect model has to guess. CanItKnow? tests for this.</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "title": "Captured from a non-Python service",
+  "cases": [
+    {
+      "name": "search worked, found nothing",
+      "situation": {"text": "not found", "is_error": false},
+      "sees": "Tool result: not found",
+      "decision": "say that nothing matched"
+    },
+    {
+      "name": "search crashed",
+      "situation": {"text": "not found", "is_error": true},
+      "sees": "Tool result: not found",
+      "decision": "say the search failed"
+    }
+  ]
+}

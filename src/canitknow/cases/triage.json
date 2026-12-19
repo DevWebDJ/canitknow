@@ -1,0 +1,21 @@
+{
+  "title": "Who opened this issue?",
+  "question": "Which queue does this new issue go to?",
+  "about": "The team's rule: issues from maintainers go to the fast queue, everything else goes to the community queue. The list tool returns the issue without saying who the author is to the project.",
+  "inspired_by": "https://github.com/github/github-mcp-server/issues/2250",
+  "cases": [
+    {
+      "name": "opened by a maintainer",
+      "situation": {"number": 101, "title": "Crash on startup", "author_association": "MEMBER"},
+      "decision": "fast queue"
+    },
+    {
+      "name": "opened by a first-time user",
+      "situation": {"number": 101, "title": "Crash on startup", "author_association": "NONE"},
+      "decision": "community queue"
+    }
+  ],
+  "pipeline": [
+    {"name": "list_issues", "keep": ["number", "title"]}
+  ]
+}
